@@ -1,6 +1,6 @@
 English | [中文](README_zh.md)
 
-# wumai-phyai: timestamp checks for robot teleoperation datasets
+# wumai-phyai: quality checks for robot teleoperation datasets
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
@@ -17,18 +17,95 @@ uploads nothing.
 *The HTML report for `samples/faulty/`, the synthetic recordings with known
 faults that come with the tool.*
 
-Status: 0.1 development version. The command line and output columns may still
-change before 0.1.0.
+Status: 0.1.0, the first release.
 
-## Quick start
+## Install and use
 
-A clone of this repository comes with two small sample data sets in `samples/`
-(synthetic ROS 2 MCAP recordings, about 1 MB). Check them first, so you know
-what a good result and a bad result look like:
+Python 3.9 or newer (tested on 3.12 on Windows 11, and on 3.10 and 3.12 on
+Ubuntu). Get the code first: `git clone https://github.com/wumaizhitong/wumai-phyai.git`,
+or download the ZIP from the GitHub page and unpack it.
+
+### Windows
+
+**Desktop window.** Double-click `run_gui.cmd` in the unpacked folder. The first
+time it finds Python (if there is none, it offers to install Python 3.12 with
+winget, or tells you where to get it), asks for a name for the virtual
+environment (Enter keeps `wumai-phyai`), creates it under `%USERPROFILE%\venvs\`,
+installs the tool with the `[gui,video]` extras (needs internet) and opens the
+window. Later starts open the window right away and reinstall only when the files
+in the folder changed.
+
+In the window, pick a file or folder, optionally an output folder and a declarations file (`--declare`, see below),
+and press Check. Each recording's result is shown as soon as it is checked; the
+window runs the same checks as `wumai-phyai check`, writes the same output files
+(see [Output](#output)) and reads only files on your computer.
+
+`run_gui.cmd -Web` opens the page in your browser instead of a window;
+`run_gui.cmd -Reinstall` reinstalls; `run_gui.cmd -SetupOnly` installs without
+opening the window.
+
+### Ubuntu
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install .
+.venv/bin/pip install .            # the wumai-phyai command
+.venv/bin/pip install ".[video]"   # also PyAV, for decoding LeRobot videos
+.venv/bin/pip install ".[gui]"     # also pywebview, for the desktop window
+```
+
+`.venv/bin/wumai-phyai check <input>` checks a dataset;
+`.venv/bin/wumai-phyai gui` opens the desktop window (without pywebview, or
+with `--web`, a page in your browser).
+
+### Commands and options
+
+```bash
+wumai-phyai check <input> [--out DIR] [--max-episodes N] [--reference STREAM]
+                       [--no-video] [--nominal-fps FILE.yaml] [--declare FILE.yaml]
+                       [--footer TEXT] [--no-pdf]
+wumai-phyai report <ts_result.json> [--out FILE] [--footer TEXT] [--no-pdf]
+wumai-phyai gui [--web] [--port PORT] [--out DIR] [--no-browser]
+wumai-phyai --version
+```
+
+- `--max-episodes N`: check only the first N episodes (useful for large Hub datasets).
+- `--reference STREAM`: the stream T3 compares against (default: the first joint stream).
+- `--no-video`: LeRobot only, do not read or download the videos (faster; the
+  camera checks are skipped).
+- `--nominal-fps FILE.yaml`: MCAP and ROS 2 bags, the frame rate each stream
+  should have (for V2), when the data does not say it.
+- `--declare FILE.yaml`: metadata that the data leaves empty. It only fills
+  gaps; a value written in the data always wins. Keys may use `*` wildcards:
+
+  ```yaml
+  nominal_fps: {"/cam_*/image_raw": 30}
+  resolution:  {"/cam_*/image_raw": 640x480}
+  intrinsics:  {"/cam_*/image_raw": true}
+  frame_id:    {/imu: imu_link}
+  units:       {/imu: m/s^2, "/joints:effort": N*m, observation.state: rad}
+  scene:       {scene_id: s01, scene_type: kitchen, scene_name: lab kitchen}
+  ```
+
+  A YAML file that cannot be read stops the run with exit code 2.
+
+For datasets on the Hugging Face Hub that need a login, run
+`huggingface-cli login` on your own computer; do not put tokens into commands
+or config files.
+
+## Quick start
+
+After [installing](#install-and-use), check the two small sample data sets that
+come with the repository (in `samples/`, synthetic ROS 2 MCAP recordings, about
+1 MB), so you know what a good result and a bad result look like.
+
+**Windows desktop window**: pick the folder `samples\good`, the declarations file
+`samples\good\declare.yaml` and the output folder `good_check`, and press Check;
+then pick `samples\faulty` with the output folder `faulty_check` and no
+declarations file, and press Check.
+
+**Command line** (Ubuntu):
+
+```bash
 .venv/bin/wumai-phyai check samples/good --declare samples/good/declare.yaml --out good_check
 .venv/bin/wumai-phyai check samples/faulty --out faulty_check
 ```
@@ -39,7 +116,7 @@ we got are in `samples/reference/`; see [Sample data](#sample-data) for what eac
 sample shows and how to compare.
 
 For your own data, replace `samples/good` with a file, a folder or a Hugging Face
-Hub dataset name; see [Inputs](#inputs) and [Use](#use).
+Hub dataset name; see [Inputs](#inputs) and [Install and use](#install-and-use).
 
 ## What it checks
 
@@ -52,7 +129,7 @@ Version 0.1 follows the approval drafts (报批稿) of YD/T 6771 and SJ/T 12250.
 
 | Check | What it asks |
 |---|---|
-| T0 | Precondition: are the timestamps real capture times, or synthetic (evenly spaced) or batch-written ones? Only describes the timestamps, its result is n/a; when they are not real capture times, the offset between streams cannot be measured, so T3 becomes `review` (except when both streams are synthetic frame grids: T3 passes, noting that this is only file alignment) |
+| T0 | Precondition: are the timestamps real capture times, or synthetic (evenly spaced) or batch-written ones? Only describes the timestamps, its result is not applicable; when they are not real capture times, the offset between streams cannot be measured, so T3 becomes `review` (except when both streams are synthetic frame grids: T3 passes, noting that this is only file alignment) |
 | T1 | Every message has a timestamp (a sequence number is optional) |
 | T2 | All streams use the same time unit and clock (for example all UNIX nanoseconds) |
 | T3 | Each stream stays within 20 ms of the reference stream (default: the first joint stream) |
@@ -68,11 +145,11 @@ Version 0.1 follows the approval drafts (报批稿) of YD/T 6771 and SJ/T 12250.
 | M2 | Every stream and field has a name that tells its device and data form; every dimension of a vector is named |
 | M3 | Every recording has its own id; no id is used twice (dataset level) |
 | M4 | Coordinate frames and units are stated |
-| M6 | Data and metadata agree (added by this project; n/a when the data declares none of these, e.g. MCAP, AgiBot): declared episode and frame counts, episode lengths, video frames, the global index and the stored statistics. Per-episode statistics shifted to other episodes by a varying offset are `fail`; whole-dataset statistics where only the mean differs are `review` |
+| M6 | Data and metadata agree (added by this project; not applicable when the data declares none of these, e.g. MCAP, AgiBot): declared episode and frame counts, episode lengths, video frames, the global index and the stored statistics. Per-episode statistics shifted to other episodes by a varying offset are `fail`; whole-dataset statistics where only the mean differs are `review` |
 
 Each check gives `pass`, `fail`, `review` (not enough data, or a precondition
-does not hold; the reason is written next to it) or `info` (the check does not
-apply to this data; shown as "不适用" in the Chinese report).
+does not hold; the reason is written next to it) or not applicable (the check
+does not apply to this data; written as `info` in the CSV and JSON files).
 
 ## Inputs
 
@@ -84,6 +161,32 @@ apply to this data; shown as "不适用" in the Chinese report).
 | A LeRobot dataset folder or Hugging Face Hub name | `<user>/<dataset>` |
 | An AgiBot World folder | `agibot_task_327/` |
 
+## Output
+
+The output folder (default `./ts_check`, or `$PHYAI_DATA/dataset_quality/ts_check` when that variable is set) gets four CSV files, the full result
+`ts_result.json`, an HTML report `ts_report.html` and the same report as
+`ts_report.pdf` (`wumai-phyai report` rebuilds both from the JSON). The end of the
+report explains what each check (T0, T1, ...) looks at.
+
+The PDF is printed by a Chrome, Edge or Chromium already installed on the
+computer, run without a window; no extra Python package is needed. If none is
+found the PDF is skipped with a message and the HTML is still written. Set
+`PHYAI_DQ_BROWSER` to the browser's path if it is installed somewhere unusual;
+`--no-pdf` turns the PDF off.
+
+| File | One row per | Contents |
+|---|---|---|
+| `ts_streams.csv` | stream of a recording | T0, T1, T4, T5, V1, V2, F1, Q1 results and reasons; frame rates, lost frames, resolution |
+| `ts_pairs.csv` | stream and reference stream | T3 result, largest offset, number of samples over 20 ms |
+| `ts_summary.csv` | recording | the worst result of each check over all streams |
+| `ts_dataset.csv` | dataset check and stream name | C1, U1, M1, M2, M3, M4, M6 results and reasons |
+
+The exit code is 1 if any check is `fail`, otherwise 0 (`review` is not a
+failure), so `wumai-phyai check` can stop a collection pipeline.
+
+To try it without real data, check the folders in `samples/` (see
+[Sample data](#sample-data)).
+
 ## Sample data
 
 The only sample data shipped with the tool are its own synthetic recordings in
@@ -93,7 +196,7 @@ frames differ but carry no picture) and follower and leader joints at 100 Hz.
 
 | Folder | What it is | Expected result |
 |---|---|---|
-| `samples/good/` | 3 recordings with no fault, plus `declare.yaml` (frame rates, camera intrinsics, scene: what a real rig records in its metadata) | every check `pass`; T0, F1, M6 `info` |
+| `samples/good/` | 3 recordings with no fault, plus `declare.yaml` (frame rates, camera intrinsics, scene: what a real rig records in its metadata) | every check `pass`; T0, F1, M6 not applicable |
 | `samples/faulty/` | 12 recordings with one known fault each, plus `expected.json` (the fault and the expected verdicts of each) | the table below |
 | `samples/reference/good/`, `samples/reference/faulty/` | our results for the two folders: `ts_report.html` and the CSV files | |
 
@@ -133,94 +236,10 @@ How to use them:
 The tool reads the formats listed under Inputs; bring your own data in one of
 them.
 
-## Install
-
-Python 3.9 or newer (tested on 3.10 and 3.12 on Ubuntu, and 3.12 on Windows 11).
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install .            # the wumai-phyai command
-.venv/bin/pip install ".[video]"   # also PyAV, for decoding LeRobot videos
-.venv/bin/pip install ".[gui]"     # also pywebview, for the desktop window
-```
-
-On Windows, use `.venv\Scripts\pip` instead of `.venv/bin/pip`; `run_gui.cmd`
-starts the window with a double click.
-
-For datasets on the Hugging Face Hub that need a login, run
-`huggingface-cli login` on your own computer; do not put tokens into commands
-or config files.
-
-## Use
-
-### Command line
-
-```bash
-wumai-phyai check <input> [--out DIR] [--max-episodes N] [--reference STREAM]
-                       [--no-video] [--nominal-fps FILE.yaml] [--declare FILE.yaml]
-                       [--footer TEXT] [--no-pdf]
-wumai-phyai report <ts_result.json> [--out FILE] [--footer TEXT] [--no-pdf]
-wumai-phyai gui [--web] [--port PORT] [--out DIR] [--no-browser]
-wumai-phyai --version
-```
-
-- `--max-episodes N`: check only the first N episodes (useful for large Hub datasets).
-- `--reference STREAM`: the stream T3 compares against (default: the first joint stream).
-- `--no-video`: LeRobot only, do not read or download the videos (faster; the
-  camera checks are skipped).
-- `--nominal-fps FILE.yaml`: MCAP and ROS 2 bags, the frame rate each stream
-  should have (for V2), when the data does not say it.
-- `--declare FILE.yaml`: metadata that the data leaves empty. It only fills
-  gaps; a value written in the data always wins. Keys may use `*` wildcards:
-
-  ```yaml
-  nominal_fps: {"/cam_*/image_raw": 30}
-  resolution:  {"/cam_*/image_raw": 640x480}
-  intrinsics:  {"/cam_*/image_raw": true}
-  frame_id:    {/imu: imu_link}
-  units:       {/imu: m/s^2, "/joints:effort": N*m, observation.state: rad}
-  scene:       {scene_id: s01, scene_type: kitchen, scene_name: lab kitchen}
-  ```
-
-  A YAML file that cannot be read stops the run with exit code 2.
-
-### Desktop window
-
-`wumai-phyai gui` opens a small window (or, without pywebview or with `--web`, a
-page in your browser) where you pick a file or folder and see each recording's
-result as soon as it is checked. It runs the same checks as `wumai-phyai check`
-and writes the same output files. It reads only files on your computer.
-
-### Output
-
-The output folder (default `./ts_check`, or `$PHYAI_DATA/dataset_quality/ts_check` when that variable is set) gets four CSV files, the full result
-`ts_result.json`, an HTML report `ts_report.html` and the same report as
-`ts_report.pdf` (`wumai-phyai report` rebuilds both from the JSON). The end of the
-report explains what each check (T0, T1, ...) looks at.
-
-The PDF is printed by a Chrome, Edge or Chromium already installed on the
-computer, run without a window; no extra Python package is needed. If none is
-found the PDF is skipped with a message and the HTML is still written. Set
-`PHYAI_DQ_BROWSER` to the browser's path if it is installed somewhere unusual;
-`--no-pdf` turns the PDF off.
-
-| File | One row per | Contents |
-|---|---|---|
-| `ts_streams.csv` | stream of a recording | T0, T1, T4, T5, V1, V2, F1, Q1 results and reasons; frame rates, lost frames, resolution |
-| `ts_pairs.csv` | stream and reference stream | T3 result, largest offset, number of samples over 20 ms |
-| `ts_summary.csv` | recording | the worst result of each check over all streams |
-| `ts_dataset.csv` | dataset check and stream name | C1, U1, M1, M2, M3, M4, M6 results and reasons |
-
-The exit code is 1 if any check is `fail`, otherwise 0 (`review` is not a
-failure), so `wumai-phyai check` can stop a collection pipeline.
-
-To try it without real data, check the folders in `samples/` (see
-[Sample data](#sample-data)).
-
 ## Limitations: what it is not
 
 - It checks timing and recording metadata only, not what the data shows, and
-  not labels or task success.
+  not labels.
 - It is not a standard certification; see "What it checks" above.
 - LeRobot datasets store computed timestamps (frame index / fps), not capture
   times. On them T3 cannot measure the real offset between camera and joints;
@@ -252,10 +271,6 @@ precondition does not hold, and the reason is written next to it. Only `fail` ma
 **Why is T3 `review` on my LeRobot dataset?** LeRobot stores timestamps
 computed from the frame index, not capture times, so the real offset between
 camera and joints cannot be measured from them (see Limitations).
-
-**If every check passes, is the data good for training?** Not necessarily. The
-tool checks timing and recording metadata only, not what the robot did or
-whether the task succeeded.
 
 ## Support
 
@@ -291,7 +306,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Every commit is signed off
 
 - 0.1: the checks above for MCAP, ROS 2 `.db3`, LeRobot and AgiBot World;
   command line, CSV, HTML and PDF report, desktop window.
-- Next: a check on the collection rig while recording (camera frame timing),
-  more vendor formats, and an English report.
+- Offline: image-based checks of the time synchronization between more data
+  sources, and timing correction of recorded data.
+- Online: live checks on the collection rig while recording (camera frame
+  timing), with real-time correction.
+- Support for more vendor data formats.
 
 Plans and bugs are tracked in GitHub Issues, grouped by milestone.

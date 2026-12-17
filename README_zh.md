@@ -1,6 +1,6 @@
 [English](README.md) | 中文
 
-# wumai-phyai：机器人遥操作数据集的时间戳检查
+# wumai-phyai：机器人遥操作数据集质量检查
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
@@ -14,16 +14,84 @@
 
 *`samples/faulty/` 的 HTML 报告：工具自带的合成录制，每条带一种已知故障。*
 
-状态：0.1 开发版。0.1.0 发布前，命令行和输出列还可能改动。
+状态：0.1.0，第一个正式版本。
 
-## 快速上手
+## 安装和使用
 
-克隆本仓库后，`samples/` 里有两套小样例数据（合成的 ROS 2 MCAP 录制，约 1 MB）。
-先检查它们，看看合格和不合格的结果分别是什么样：
+Python 3.9 或更新（在 Windows 11 上测过 3.12，在 Ubuntu 上测过 3.10 和 3.12）。
+先取得代码：`git clone https://github.com/wumaizhitong/wumai-phyai.git`，
+或在 GitHub 页面下载 ZIP 并解压。
+
+### Windows
+
+**桌面窗口。** 双击解压后文件夹里的 `run_gui.cmd`。第一次运行时它会：找到 Python
+（没有时提示用 winget 安装 Python 3.12，或告诉你去哪里下载）；问虚拟环境的名字
+（直接回车用 `wumai-phyai`）；在 `%USERPROFILE%\venvs\` 下建虚拟环境；安装本工具和
+`[gui,video]` 额外依赖（需要联网）；然后打开窗口。以后再双击直接打开窗口，只有文件夹里的文件
+改过时才重新安装。
+
+在窗口里选择文件或文件夹，可选填输出文件夹和声明文件
+（`--declare`，见下文），按 Check。每条录制查完就显示结果。窗口和 `wumai-phyai check`
+跑同样的检查，写同样的输出文件（见[输出](#输出)），只读你电脑上的文件。
+
+`run_gui.cmd -Web` 在浏览器里打开页面而不是窗口；`run_gui.cmd -Reinstall` 重新安装；
+`run_gui.cmd -SetupOnly` 只安装不打开窗口。
+
+### Ubuntu
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install .
+.venv/bin/pip install .            # wumai-phyai 命令
+.venv/bin/pip install ".[video]"   # 另装 PyAV，用于解码 LeRobot 视频
+.venv/bin/pip install ".[gui]"     # 另装 pywebview，用于桌面窗口
+```
+
+`.venv/bin/wumai-phyai check <输入>` 检查数据集；`.venv/bin/wumai-phyai gui` 打开桌面窗口
+（没装 pywebview 或加 `--web` 时，在浏览器里打开页面）。
+
+### 命令和选项
+
+```bash
+wumai-phyai check <输入> [--out 目录] [--max-episodes N] [--reference 流名]
+                     [--no-video] [--nominal-fps 文件.yaml] [--declare 文件.yaml]
+                     [--footer 文字] [--no-pdf]
+wumai-phyai report <ts_result.json> [--out 文件] [--footer 文字] [--no-pdf]
+wumai-phyai gui [--web] [--port 端口] [--out 目录] [--no-browser]
+wumai-phyai --version
+```
+
+- `--max-episodes N`：只查前 N 个片段（Hub 上的大数据集有用）。
+- `--reference 流名`：T3 对比的参考流（默认第一条关节流）。
+- `--no-video`：仅 LeRobot，不读也不下载视频（更快；跳过相机检查）。
+- `--nominal-fps 文件.yaml`：MCAP 和 ROS 2 bag，数据里没写帧率时，给出每条流应有的帧率（用于 V2）。
+- `--declare 文件.yaml`：补充数据里空着的元数据。只填空缺，数据里写了的值优先。键可以用 `*` 通配：
+
+  ```yaml
+  nominal_fps: {"/cam_*/image_raw": 30}
+  resolution:  {"/cam_*/image_raw": 640x480}
+  intrinsics:  {"/cam_*/image_raw": true}
+  frame_id:    {/imu: imu_link}
+  units:       {/imu: m/s^2, "/joints:effort": N*m, observation.state: rad}
+  scene:       {scene_id: s01, scene_type: kitchen, scene_name: lab kitchen}
+  ```
+
+  YAML 文件读不了时，程序停止，退出码为 2。
+
+需要登录的 Hugging Face Hub 数据集，请在自己电脑上运行 `huggingface-cli login`；
+不要把 token 写进命令或配置文件。
+
+## 快速上手
+
+[安装](#安装和使用)之后，先检查仓库自带的两套样例数据（`samples/` 里，合成的 ROS 2 MCAP 录制，
+约 1 MB），了解合格和不合格的结果分别是什么样。
+
+**Windows 桌面窗口**：选择文件夹 `samples\good`，声明文件选 `samples\good\declare.yaml`，
+输出文件夹填 `good_check`，按 Check；再选择 `samples\faulty`，输出文件夹填 `faulty_check`，
+不选声明文件，按 Check。
+
+**命令行**（Ubuntu）：
+
+```bash
 .venv/bin/wumai-phyai check samples/good --declare samples/good/declare.yaml --out good_check
 .venv/bin/wumai-phyai check samples/faulty --out faulty_check
 ```
@@ -32,7 +100,7 @@ python3 -m venv .venv
 （每条录制带一种已知故障）。我们得到的结果在 `samples/reference/`；每个样例说明什么、
 怎么比对，见[样例数据](#样例数据)。
 
-检查自己的数据时，把 `samples/good` 换成文件、文件夹或 Hugging Face Hub 数据集名，见[输入](#输入)和[使用](#使用)。
+检查自己的数据时，把 `samples/good` 换成文件、文件夹或 Hugging Face Hub 数据集名，见[输入](#输入)和[安装和使用](#安装和使用)。
 
 ## 检查什么
 
@@ -62,7 +130,7 @@ python3 -m venv .venv
 | M6 | 数据与元数据一致（本项目补充；数据里没有这些声明时记不适用，如 MCAP、AgiBot）：声明的片段数和帧数、片段长度、视频帧、全局索引和存储的统计量。逐片段统计量错位到其他片段且偏移不固定为 `fail`；整个数据集的统计量只有均值不同为 `review` |
 
 每项检查给出 `pass`（合格）、`fail`（不合格）、`review`（请核查：数据不够或前提不成立，旁边写明原因）
-或 `info`（不适用于这份数据，中文报告里显示为"不适用"）。
+或不适用（这项检查不适用于这份数据；CSV 和 JSON 文件里写作 `info`）。
 
 ## 输入
 
@@ -74,6 +142,26 @@ python3 -m venv .venv
 | LeRobot 数据集文件夹或 Hugging Face Hub 名称 | `<用户>/<数据集>` |
 | AgiBot World 文件夹 | `agibot_task_327/` |
 
+## 输出
+
+输出文件夹（默认 `./ts_check`；设了环境变量 `PHYAI_DATA` 时是 `$PHYAI_DATA/dataset_quality/ts_check`）里有四个 CSV 文件、完整结果 `ts_result.json`、HTML 报告 `ts_report.html`
+和同样内容的 `ts_report.pdf`（`wumai-phyai report` 可以从 JSON 重新生成这两个）。报告末尾说明每项检查（T0、T1……）看什么。
+
+PDF 由电脑上已装的 Chrome、Edge 或 Chromium 在无窗口模式下打印，不需要另装 Python 包。
+找不到浏览器时跳过 PDF 并提示，HTML 照常生成。浏览器装在不常见的位置时，
+把 `PHYAI_DQ_BROWSER` 设为它的路径；`--no-pdf` 关掉 PDF。
+
+| 文件 | 每行是 | 内容 |
+|---|---|---|
+| `ts_streams.csv` | 一条录制里的一条流 | T0、T1、T4、T5、V1、V2、F1、Q1 结论和原因；帧率、丢帧、分辨率 |
+| `ts_pairs.csv` | 一条流和参考流 | T3 结论、最大偏差、超过 20 ms 的样本数 |
+| `ts_summary.csv` | 一条录制 | 每项检查在所有流上的最差结论 |
+| `ts_dataset.csv` | 一项数据集检查和一个流名 | C1、U1、M1、M2、M3、M4、M6 结论和原因 |
+
+有任何检查为 `fail` 时退出码为 1，否则为 0（`review` 不算失败），所以 `wumai-phyai check` 可以用来拦住采集流水线。
+
+没有真实数据也能试：检查 `samples/` 里的文件夹（见[样例数据](#样例数据)）。
+
 ## 样例数据
 
 工具只自带自己生成的合成录制，放在 `samples/`（CC BY 4.0，见许可证）。每条是 10 秒的
@@ -82,7 +170,7 @@ ROS 2 消息：30 fps、640x480 的相机（`/cam/image_raw`；图像数据是 4
 
 | 文件夹 | 内容 | 预期结果 |
 |---|---|---|
-| `samples/good/` | 3 条无故障录制，加 `declare.yaml`（帧率、相机内参、场景：真实采集台会写进元数据的内容） | 全部 `pass`；T0、F1、M6 为 `info` |
+| `samples/good/` | 3 条无故障录制，加 `declare.yaml`（帧率、相机内参、场景：真实采集台会写进元数据的内容） | 全部 `pass`；T0、F1、M6 不适用 |
 | `samples/faulty/` | 12 条录制，每条带一种已知故障，加 `expected.json`（每条的故障和预期结论） | 见下表 |
 | `samples/reference/good/`、`samples/reference/faulty/` | 我们对这两个文件夹的检查结果：`ts_report.html` 和各 CSV 文件 | |
 
@@ -118,81 +206,9 @@ ROS 2 消息：30 fps、640x480 的相机（`/cam/image_raw`；图像数据是 4
 
 工具能读的格式见[输入](#输入)，请用其中一种格式的自己的数据。
 
-## 安装
-
-Python 3.9 或更新（在 Ubuntu 上测过 3.10 和 3.12，在 Windows 11 上测过 3.12）。
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install .            # wumai-phyai 命令
-.venv/bin/pip install ".[video]"   # 另装 PyAV，用于解码 LeRobot 视频
-.venv/bin/pip install ".[gui]"     # 另装 pywebview，用于桌面窗口
-```
-
-Windows 上把 `.venv/bin/pip` 换成 `.venv\Scripts\pip`；双击 `run_gui.cmd` 打开窗口。
-
-需要登录的 Hugging Face Hub 数据集，请在自己电脑上运行 `huggingface-cli login`；
-不要把 token 写进命令或配置文件。
-
-## 使用
-
-### 命令行
-
-```bash
-wumai-phyai check <输入> [--out 目录] [--max-episodes N] [--reference 流名]
-                     [--no-video] [--nominal-fps 文件.yaml] [--declare 文件.yaml]
-                     [--footer 文字] [--no-pdf]
-wumai-phyai report <ts_result.json> [--out 文件] [--footer 文字] [--no-pdf]
-wumai-phyai gui [--web] [--port 端口] [--out 目录] [--no-browser]
-wumai-phyai --version
-```
-
-- `--max-episodes N`：只查前 N 个片段（Hub 上的大数据集有用）。
-- `--reference 流名`：T3 对比的参考流（默认第一条关节流）。
-- `--no-video`：仅 LeRobot，不读也不下载视频（更快；跳过相机检查）。
-- `--nominal-fps 文件.yaml`：MCAP 和 ROS 2 bag，数据里没写帧率时，给出每条流应有的帧率（用于 V2）。
-- `--declare 文件.yaml`：补充数据里空着的元数据。只填空缺，数据里写了的值优先。键可以用 `*` 通配：
-
-  ```yaml
-  nominal_fps: {"/cam_*/image_raw": 30}
-  resolution:  {"/cam_*/image_raw": 640x480}
-  intrinsics:  {"/cam_*/image_raw": true}
-  frame_id:    {/imu: imu_link}
-  units:       {/imu: m/s^2, "/joints:effort": N*m, observation.state: rad}
-  scene:       {scene_id: s01, scene_type: kitchen, scene_name: lab kitchen}
-  ```
-
-  YAML 文件读不了时，程序停止，退出码为 2。
-
-### 桌面窗口
-
-`wumai-phyai gui` 打开一个小窗口（没装 pywebview 或加 `--web` 时，在浏览器里打开页面），
-选择文件或文件夹后，每条录制查完就显示结果。它和 `wumai-phyai check` 跑同样的检查，写同样的输出文件，
-只读你电脑上的文件。
-
-### 输出
-
-输出文件夹（默认 `./ts_check`；设了环境变量 `PHYAI_DATA` 时是 `$PHYAI_DATA/dataset_quality/ts_check`）里有四个 CSV 文件、完整结果 `ts_result.json`、HTML 报告 `ts_report.html`
-和同样内容的 `ts_report.pdf`（`wumai-phyai report` 可以从 JSON 重新生成这两个）。报告末尾说明每项检查（T0、T1……）看什么。
-
-PDF 由电脑上已装的 Chrome、Edge 或 Chromium 在无窗口模式下打印，不需要另装 Python 包。
-找不到浏览器时跳过 PDF 并提示，HTML 照常生成。浏览器装在不常见的位置时，
-把 `PHYAI_DQ_BROWSER` 设为它的路径；`--no-pdf` 关掉 PDF。
-
-| 文件 | 每行是 | 内容 |
-|---|---|---|
-| `ts_streams.csv` | 一条录制里的一条流 | T0、T1、T4、T5、V1、V2、F1、Q1 结论和原因；帧率、丢帧、分辨率 |
-| `ts_pairs.csv` | 一条流和参考流 | T3 结论、最大偏差、超过 20 ms 的样本数 |
-| `ts_summary.csv` | 一条录制 | 每项检查在所有流上的最差结论 |
-| `ts_dataset.csv` | 一项数据集检查和一个流名 | C1、U1、M1、M2、M3、M4、M6 结论和原因 |
-
-有任何检查为 `fail` 时退出码为 1，否则为 0（`review` 不算失败），所以 `wumai-phyai check` 可以用来拦住采集流水线。
-
-没有真实数据也能试：检查 `samples/` 里的文件夹（见[样例数据](#样例数据)）。
-
 ## 局限：它不做什么
 
-- 只查时间和录制元数据，不看数据内容，不查标注，不判断任务是否成功。
+- 只查时间和录制元数据，不看数据内容，不查标注。
 - 不是标准认证；见上文"检查什么"。
 - LeRobot 数据集存的是算出来的时间戳（帧序号 / fps），不是采集时刻。在 LeRobot 上 T3 测不出相机与关节之间的真实偏差；
   T0 会写明这一点，T3 为 `review`。
@@ -213,8 +229,6 @@ PDF 由电脑上已装的 Chrome、Edge 或 Chromium 在无窗口模式下打印
 **`fail` 和 `review` 有什么区别？** `fail` 表示检查在数据里发现了问题（例如丢帧、时间戳倒退）；`review` 表示需要人看一下：数据不够，或前提条件不成立，原因写在旁边。只有 `fail` 会让退出码为 1。
 
 **为什么我的 LeRobot 数据集 T3 是 `review`？** LeRobot 存的时间戳是按帧序号算出来的，不是采集时刻，所以从中量不出相机和关节之间的真实偏差（见"局限"）。
-
-**所有检查都通过，数据就能用来训练吗？** 不一定。它只检查时间和录制元数据，不检查机器人做了什么、任务是否成功。
 
 ## 支持
 
@@ -239,6 +253,8 @@ PDF 由电脑上已装的 Chrome、Edge 或 Chromium 在无窗口模式下打印
 ## 路线图
 
 - 0.1：上述检查，支持 MCAP、ROS 2 `.db3`、LeRobot 和 AgiBot World；命令行、CSV、HTML 和 PDF 报告、桌面窗口。
-- 之后：采集时在采集台上检查（相机帧时间）、更多厂商格式、英文报告。
+- 离线：基于画面检查更多数据源之间的时间同步，并对录好的数据做时间校正。
+- 在线：采集过程中在采集台上实时检查（相机帧时间），并实时校正。
+- 支持更多厂商的数据格式。
 
 计划和缺陷在 GitHub Issues 里跟踪，按里程碑分组。
