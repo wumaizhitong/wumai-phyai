@@ -1,0 +1,5 @@
+# Declarations for the generated recordings (make_mcap_fixtures.py): what a real rig would
+# record in its metadata. Use: check_timestamps.py DIR --declare DIR/declare.yaml
+nominal_fps: {/cam/image_raw: 30, /follower/joint_states: 100, /leader/joint_states: 100}
+intrinsics: {/cam/image_raw: true}
+scene: {scene_id: synthetic-001, scene_type: generated test data, scene_name: make_mcap_fixtures}

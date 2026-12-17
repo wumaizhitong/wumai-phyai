@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this tool or its reports, please cite it as below."
+title: "wumai-phyai: timestamp checks for robot teleoperation datasets"
+type: software
+authors:
+  - name: "苏州物脉智通科技有限公司 (Suzhou Wumai Zhitong Technology Co., Ltd.)"
+version: "0.1.0"
+date-released: "2026-12-16"
+license: Apache-2.0
+repository-code: "https://github.com/wumaizhitong/wumai-phyai"
+url: "http://www.wumaizhitong.com"
+keywords:
+  - robotics
+  - teleoperation
+  - dataset quality
+  - timestamps
+  - LeRobot
+  - MCAP

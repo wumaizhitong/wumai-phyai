@@ -1,0 +1,26 @@
+episode,a,b,lat_diff_ms,n,in_gap,in_gap_share,ref_period_ms,blind_ms,median_ms,p95_ms,max_ms,count_over,first_over_ns,T3,T3_note,T3_reason,T3_hint
+backwards.mcap,/cam/image_raw,/follower/joint_states,0.0,299,0,0.0,9.9995,4.9997,3.0595,3.9187,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+backwards.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+bursty.mcap,/cam/image_raw,/follower/joint_states,0.0,,,,,,,,,,,review,,T0: /cam/image_raw is stamped in bursts (write times),"lag cannot be measured from write times: record capture stamps, or check the lag on the rig"
+bursty.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+driver_drops.mcap,/cam/image_raw,/follower/joint_states,0.0,119,0,0.0,9.9995,4.9997,3.0298,3.8925,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+driver_drops.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+drops.mcap,/cam/image_raw,/follower/joint_states,0.0,296,0,0.0,9.9995,4.9997,3.063,3.9216,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+drops.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+frozen.mcap,/cam/image_raw,/follower/joint_states,0.0,299,0,0.0,9.9995,4.9997,3.0595,3.9187,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+frozen.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+low_fps.mcap,/cam/image_raw,/follower/joint_states,0.0,150,0,0.0,10.0004,5.0002,3.0432,3.8356,4.3031,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+low_fps.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,10.0004,5.0002,2.9806,3.6793,4.0863,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+low_res.mcap,/cam/image_raw,/follower/joint_states,0.0,299,0,0.0,9.9995,4.9997,3.0595,3.9187,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+low_res.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+mixed_clock.mcap,/cam/image_raw,/follower/joint_states,0.0,,,,,,,,,,,review,,streams on different clocks (T2),put both streams on one clock (fix T2) and check again
+mixed_clock.mcap,/leader/joint_states,/follower/joint_states,0.0,,,,,,,,,,,review,,streams on different clocks (T2),put both streams on one clock (fix T2) and check again
+offset_10hz.mcap,/cam/image_raw,/follower/joint_states,0.0,299,0,0.0,9.9995,4.9997,3.0595,3.9187,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+offset_10hz.mcap,/gripper/state,/follower/joint_states,0.0,99,0,0.0,9.9995,4.9997,0.2447,0.7431,1.5025,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+offset_10hz.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+offset_10hz.mcap,/wrist/ft,/follower/joint_states,-30.0,100,0,0.0,9.9995,4.9997,0.2708,0.7382,1.0476,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible; review: receive times show a constant difference of 30.0 ms (> 20.0 ms; longer stamp-to-receive delay on /follower/joint_states): a stamp offset or a slower pipeline,,
+offset_hidden.mcap,/cam/image_raw,/follower/joint_states,-25.0,299,0,0.0,9.9995,4.9997,2.0086,4.9834,5.354,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+offset_hidden.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+synthetic.mcap,/cam/image_raw,/follower/joint_states,0.0,,,,,,,,,,,review,,T0: /cam/image_raw has synthetic timestamps (frame_index / fps),"lag cannot be measured from frame_index / fps: record real capture stamps, or check the lag on the rig"
+synthetic.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,9.9995,4.9997,2.998,3.6806,4.1718,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,
+zero_cmd.mcap,/cam/image_raw,/follower/joint_states,0.0,299,0,0.0,9.9995,4.9997,3.0595,3.9187,4.4634,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible,,

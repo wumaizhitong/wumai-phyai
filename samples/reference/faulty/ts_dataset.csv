@@ -1,0 +1,12 @@
+check,target,verdict,reason,hint,note,count
+C1,/cam/image_raw,fail,"2 formats in 12 recordings; 1 differ from the most common (cdr:sensor_msgs/msg/Image||480x640), first low_res.mcap: cdr:sensor_msgs/msg/Image||240x320",,,1
+C1,/follower/joint_states,pass,,,,
+C1,/gripper/state,pass,,,,
+C1,/leader/joint_states,pass,,,,
+C1,/wrist/ft,pass,,,,
+M3,,pass,,,id from content,
+U1,,pass,,,ROS 2 standard messages: units per REP 103,
+M1,,review,"not declared: camera intrinsics (12, first backwards.mcap /cam/image_raw), camera frame rate (12, first backwards.mcap /cam/image_raw), joint collection frequency (26, first backwards.mcap /follower/joint_states), scene_id (12, first backwards.mcap), scene_type (12, first backwards.mcap), scene_name (12, first backwards.mcap)","missing sensor or environment parameters: add it to the data metadata or the --declare yaml, or confirm it is in external docs",,86
+M2,,pass,,,"Table A.1 files present: none; missing: commit.yaml, scene_info.json, coordinate.json, task_info.json",
+M4,,pass,,,ROS 2 standard messages: units per REP 103,
+M6,,info,format declares no counts,,,

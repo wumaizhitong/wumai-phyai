@@ -1,0 +1,158 @@
+{
+ "results": [
+  {
+   "name": "cam/run1.mcap",
+   "source": "mcap",
+   "skipped": {
+    "/tf": "no header"
+   },
+   "streams": [
+    {
+     "topic": "/cam/image_raw",
+     "messages": 300
+    }
+   ],
+   "pairs": [
+    {
+     "a": "/cam/image_raw",
+     "b": "/joint_states",
+     "n": 300,
+     "max_ms": 31.0,
+     "count_over": 3
+    }
+   ],
+   "findings": [
+    {
+     "check": "T1",
+     "scope": "stream",
+     "target": "/cam/image_raw",
+     "verdict": "pass",
+     "reason": "",
+     "first_ns": null,
+     "count": null,
+     "values": {},
+     "note": "",
+     "hint": ""
+    },
+    {
+     "check": "T4",
+     "scope": "stream",
+     "target": "/cam/image_raw",
+     "verdict": "fail",
+     "reason": "1 equal or backward stamp",
+     "first_ns": 100000000,
+     "count": 1,
+     "values": {},
+     "note": "",
+     "hint": ""
+    },
+    {
+     "check": "T5",
+     "scope": "stream",
+     "target": "/cam/image_raw",
+     "verdict": "info",
+     "reason": "3 missing (seq)",
+     "first_ns": null,
+     "count": 3,
+     "values": {
+      "missing": 3,
+      "repeated": 0
+     },
+     "note": "",
+     "hint": ""
+    },
+    {
+     "check": "V2",
+     "scope": "stream",
+     "target": "/annotations",
+     "verdict": "info",
+     "reason": "event stream, no fixed rate",
+     "first_ns": null,
+     "count": null,
+     "values": {},
+     "note": "",
+     "hint": ""
+    },
+    {
+     "check": "T3",
+     "scope": "pair",
+     "target": "/cam/image_raw|/joint_states",
+     "verdict": "fail",
+     "reason": "3 samples over 20 ms",
+     "first_ns": 2500000000,
+     "count": 3,
+     "values": {
+      "max_ms": 31.0
+     },
+     "note": "",
+     "hint": ""
+    },
+    {
+     "check": "T3",
+     "scope": "pair",
+     "target": "/gripper/state|/joint_states",
+     "verdict": "review",
+     "reason": "reference period 100 ms > 40 ms",
+     "first_ns": null,
+     "count": null,
+     "values": {},
+     "note": "",
+     "hint": "check the flagged pairs by hand"
+    },
+    {
+     "check": "T2",
+     "scope": "recording",
+     "target": "",
+     "verdict": "pass",
+     "reason": "",
+     "first_ns": null,
+     "count": null,
+     "values": {},
+     "note": "all streams on header stamps",
+     "hint": ""
+    }
+   ]
+  },
+  {
+   "name": "episode_0",
+   "source": "lerobot",
+   "skipped": {},
+   "streams": [],
+   "pairs": [],
+   "findings": [
+    {
+     "check": "T0",
+     "scope": "stream",
+     "target": "timestamp",
+     "verdict": "info",
+     "reason": "frame_index / fps grid",
+     "first_ns": null,
+     "count": null,
+     "values": {},
+     "note": "",
+     "hint": ""
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "check": "C1",
+   "scope": "dataset",
+   "target": "",
+   "verdict": "info",
+   "reason": "2 formats",
+   "first_ns": null,
+   "count": null,
+   "values": {},
+   "note": "",
+   "hint": ""
+  }
+ ],
+ "tool_version": "0.1.0",
+ "params": {
+  "t3_limit_ms": 20
+ },
+ "created": "2026-12-09T00:00:00+00:00",
+ "schema": 1
+}

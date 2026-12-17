@@ -1,0 +1,170 @@
+{
+ "offset_hidden": {
+  "fault": "camera stamped 25 ms after 100 Hz joints (T3 cannot see it: blind beyond 5 ms)",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "offset_10hz": {
+  "fault": "two 10 Hz sensors, one stamped 30 ms late (T3 pass with a receive-time note)",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "drops": {
+  "fault": "3 camera frames lost (1 %), seq has the holes",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "fail",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "driver_drops": {
+  "fault": "camera driver drops every 2nd-3rd frame, seq has no holes (T5 counts the missing frames from the stamps)",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "fail",
+   "V1": "pass",
+   "V2": "fail",
+   "Q1": "pass"
+  }
+ },
+ "backwards": {
+  "fault": "two camera stamps swapped",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "fail",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "mixed_clock": {
+  "fault": "follower on the boot clock, others on wall",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "fail",
+   "T3": "review",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "synthetic": {
+  "fault": "camera stamps = frame index x period",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "review",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "bursty": {
+  "fault": "camera written 4 frames at a time",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "review",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "review",
+   "Q1": "pass"
+  }
+ },
+ "low_fps": {
+  "fault": "camera at 15 fps",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "fail",
+   "Q1": "pass"
+  }
+ },
+ "low_res": {
+  "fault": "camera 320x240",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "fail",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ },
+ "frozen": {
+  "fault": "camera stalls: 10 frames repeat the previous image, stamps still advance",
+  "summary": {
+   "T0": "info",
+   "T1": "pass",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "review"
+  }
+ },
+ "zero_cmd": {
+  "fault": "leader command header.stamp always 0",
+  "summary": {
+   "T0": "info",
+   "T1": "fail",
+   "T2": "pass",
+   "T3": "pass",
+   "T4": "pass",
+   "T5": "pass",
+   "V1": "pass",
+   "V2": "pass",
+   "Q1": "pass"
+  }
+ }
+}

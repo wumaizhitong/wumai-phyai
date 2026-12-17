@@ -1,0 +1,7 @@
+episode,a,b,lat_diff_ms,n,in_gap,in_gap_share,ref_period_ms,blind_ms,median_ms,p95_ms,max_ms,count_over,first_over_ns,T3,T3_note
+episode_01.mcap,/cam/image_raw,/follower/joint_states,0.0,300,0,0.0,10.0,5.0,3.1222,3.972,4.5796,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible
+episode_01.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,10.0,5.0,2.9903,3.6818,4.5763,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible
+episode_02.mcap,/cam/image_raw,/follower/joint_states,0.0,299,0,0.0,10.0,5.0,3.1135,3.966,4.3438,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible
+episode_02.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,10.0,5.0,2.9775,3.7218,4.6088,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible
+episode_03.mcap,/cam/image_raw,/follower/joint_states,0.0,300,0,0.0,10.0,5.0,3.1027,3.9551,4.5763,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible
+episode_03.mcap,/leader/joint_states,/follower/joint_states,0.0,999,0,0.0,10.0,5.0,3.0077,3.6806,4.3418,0,,pass,alignment residual; a constant clock offset > 5.0 ms is not visible

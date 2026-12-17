@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wumai-phyai"
+dynamic = ["version"]
+description = "Timestamp checks for robot teleoperation datasets (YD/T 6771 A1-A6): MCAP, LeRobot, AgiBot World"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+dependencies = [
+    "numpy",
+    "pyarrow",
+    "mcap",
+    "huggingface_hub",
+    "h5py",
+    "pyyaml",                     # --nominal-fps (MIT)
+]
+
+[project.optional-dependencies]
+video = ["av"]                    # frame decoding for the lag / frozen-frame analysis
+test = ["av", "mcap-ros2-support"]  # video decode in test_lerobot_dataset.py; ROS 2 test bags
+gui = ["pywebview"]               # desktop window for wumai-phyai gui (without it: browser page)
+
+[project.scripts]
+wumai-phyai = "wumai_phyai.cli:main"
+
+[tool.hatch.version]
+path = "__init__.py"
+
+# this folder is the package: ship only the v0.1 modules, as wumai_phyai/
+[tool.hatch.build.targets.wheel]
+only-include = ["__init__.py", "cli.py", "check_timestamps.py", "ts_check.py", "mcap_reader.py", "db3_reader.py",
+                "lerobot_dataset.py", "agibot.py", "recording.py",
+                "result.py", "readers.py", "lerobot_reader.py", "ts_report.py", "gui.py"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "wumai_phyai/"

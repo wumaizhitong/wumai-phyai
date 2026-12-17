@@ -1,0 +1,4 @@
+episode,streams,skipped,T2,T1,T0,T4,T5,V1,V2,F1,F1_reason,Q1,T3,event_streams
+episode_01.mcap,3,0,pass,pass,info,pass,pass,pass,pass,info,fields not read for this format,pass,pass,
+episode_02.mcap,3,0,pass,pass,info,pass,pass,pass,pass,info,fields not read for this format,pass,pass,
+episode_03.mcap,3,0,pass,pass,info,pass,pass,pass,pass,info,fields not read for this format,pass,pass,

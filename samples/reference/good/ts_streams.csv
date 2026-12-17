@@ -1,0 +1,10 @@
+episode,stream,kind,messages,bad_messages,has_seq,height,width,size_source,T1,clock,synthetic,bursty,T0,sw_tick_ms,event,estimated_fps,nominal_fps,backwards,effective_fps,expected,missing,repeated,loss_rate,loss_basis,pauses,pause_s,recv_minus_stamp_p5_ms,recv_minus_stamp_median_ms,recv_minus_stamp_p95_ms,declared_fps,measured_fps,T4,T5,V1,V2,Q1,F1,F1_reason
+episode_01.mcap,/cam/image_raw,camera,300,0,True,480,640,message,pass,wall,False,False,info,,False,,30.0,0,30.0006,300,0,0,0.0,seq,0,0.0,2.0,2.0,2.0,30.0,30.0006,pass,pass,pass,pass,pass,,
+episode_01.mcap,/follower/joint_states,joint,1000,0,False,,,,pass,wall,False,False,info,,False,,100.0,0,99.9958,1000,0,0,0.0,duration,0,0.0,2.0,2.0,2.0,,,pass,pass,,,,info,fields not read for this format
+episode_01.mcap,/leader/joint_states,joint,1000,0,False,,,,pass,wall,False,False,info,,False,,100.0,0,100.0015,1000,0,0,0.0,duration,0,0.0,2.0,2.0,2.0,,,pass,pass,,,,info,fields not read for this format
+episode_02.mcap,/cam/image_raw,camera,300,0,True,480,640,message,pass,wall,False,False,info,,False,,30.0,0,29.9995,300,0,0,0.0,seq,0,0.0,2.0,2.0,2.0,30.0,29.9995,pass,pass,pass,pass,pass,,
+episode_02.mcap,/follower/joint_states,joint,1000,0,False,,,,pass,wall,False,False,info,,False,,100.0,0,100.0071,1000,0,0,0.0,duration,0,0.0,2.0,2.0,2.0,,,pass,pass,,,,info,fields not read for this format
+episode_02.mcap,/leader/joint_states,joint,1000,0,False,,,,pass,wall,False,False,info,,False,,100.0,0,100.0066,1000,0,0,0.0,duration,0,0.0,2.0,2.0,2.0,,,pass,pass,,,,info,fields not read for this format
+episode_03.mcap,/cam/image_raw,camera,300,0,True,480,640,message,pass,wall,False,False,info,,False,,30.0,0,30.0024,300,0,0,0.0,seq,0,0.0,2.0,2.0,2.0,30.0,30.0024,pass,pass,pass,pass,pass,,
+episode_03.mcap,/follower/joint_states,joint,1000,0,False,,,,pass,wall,False,False,info,,False,,100.0,0,100.0024,1000,0,0,0.0,duration,0,0.0,2.0,2.0,2.0,,,pass,pass,,,,info,fields not read for this format
+episode_03.mcap,/leader/joint_states,joint,1000,0,False,,,,pass,wall,False,False,info,,False,,100.0,0,99.9992,1000,0,0,0.0,duration,0,0.0,2.0,2.0,2.0,,,pass,pass,,,,info,fields not read for this format

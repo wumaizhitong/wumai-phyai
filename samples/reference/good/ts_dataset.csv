@@ -1,0 +1,10 @@
+check,target,verdict,reason,hint,note,count
+C1,/cam/image_raw,pass,,,,
+C1,/follower/joint_states,pass,,,,
+C1,/leader/joint_states,pass,,,,
+M3,,pass,,,id from content,
+U1,,pass,,,ROS 2 standard messages: units per REP 103,
+M1,,pass,,,"from user yaml: intrinsics:/cam/image_raw, nominal_fps:/cam/image_raw, nominal_fps:/follower/joint_states, nominal_fps:/leader/joint_states, scene:scene_id (+2)",
+M2,,pass,,,"Table A.1 files present: none; missing: commit.yaml, scene_info.json, coordinate.json, task_info.json",
+M4,,pass,,,ROS 2 standard messages: units per REP 103,
+M6,,info,format declares no counts,,,
